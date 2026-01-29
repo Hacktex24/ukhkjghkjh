@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Intervención Cabezal 2 — Inspección, Correcciones y Resultados</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --ink:#0f172a;
+      --muted:#475569;
+      --line:#e2e8f0;
+      --card:#f8fafc;
+
+      --primary:#2563eb;   /* azul claro */
+      --primary-2:#60a5fa; /* azul más claro */
+      --ok:#16a34a;        /* verde */
+      --warn:#f59e0b;      /* ámbar */
+      --bad:#ef4444;       /* rojo */
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--ink);
+      background:var(--bg);
+    }
+
+    /* --- Página tipo “3 diapositivas” (estático) --- */
+    .page{
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 22px 40px;
+    }
+    .slide{
+      border:1px solid var(--line);
+      border-radius:18px;
+      background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+      padding: 22px 22px 18px;
+      margin: 0 0 18px;
+      box-shadow: 0 6px 18px rgba(15,23,42,.05);
+      page-break-after: always; /* útil si imprimes a PDF */
+    }
+    .slide:last-child{page-break-after:auto}
+
+    .topbar{
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      padding-bottom:14px;
+      border-bottom:1px solid var(--line);
+      margin-bottom:14px;
+    }
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width: 280px;
+    }
+    .kicker{
+      font-size:12px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color:var(--muted);
+    }
+    h1,h2{
+      margin:0;
+      line-height:1.12;
+    }
+    h1{font-size:26px}
+    h2{font-size:18px}
+    .meta{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      align-items:flex-start;
+    }
+    .pill{
+      border:1px solid var(--line);
+      background:#ffffff;
+      padding:8px 10px;
+      border-radius:999px;
+      font-size:12px;
+      color:var(--muted);
+      display:flex;
+      gap:8px;
+      align-items:center;
+      white-space:nowrap;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:999px;display:inline-block;
+      background: var(--primary-2);
+    }
+
+    .grid{
+      display:grid;
+      gap:12px;
+    }
+    .g2{grid-template-columns: repeat(2, minmax(0, 1fr));}
+    .g3{grid-template-columns: repeat(3, minmax(0, 1fr));}
+    .g4{grid-template-columns: repeat(4, minmax(0, 1fr));}
+
+    .card{
+      background: var(--card);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+    }
+    .card h3{
+      margin:0 0 8px;
+      font-size:14px;
+    }
+    .card p, .card li{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+    }
+    ul{margin:0; padding-left:18px}
+    li{margin:6px 0}
+
+    .metrics{
+      display:grid;
+      grid-template-columns: 1.2fr .9fr .9fr .9fr;
+      gap:10px;
+      align-items:stretch;
+    }
+    .metric{
+      background:#ffffff;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-height:96px;
+    }
+    .metric .label{
+      font-size:12px;color:var(--muted);
+    }
+    .metric .value{
+      font-size:18px;font-weight:700;
+      display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;
+    }
+    .metric .value small{font-weight:600;color:var(--muted);font-size:12px}
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+      border:1px solid rgba(0,0,0,.06);
+      background:#fff;
+      width:fit-content;
+    }
+    .b-ok{color:var(--ok); border-color: rgba(22,163,74,.25); background: rgba(22,163,74,.06);}
+    .b-warn{color:var(--warn); border-color: rgba(245,158,11,.25); background: rgba(245,158,11,.07);}
+    .b-bad{color:var(--bad); border-color: rgba(239,68,68,.25); background: rgba(239,68,68,.07);}
+    .b-pri{color:var(--primary); border-color: rgba(37,99,235,.25); background: rgba(37,99,235,.06);}
+
+    .imgbox{
+      background:#ffffff;
+      border:1px dashed #cbd5e1;
+      border-radius:14px;
+      overflow:hidden;
+      min-height:160px;
+      display:flex;
+      flex-direction:column;
+    }
+    .imgbox img{
+      width:100%;
+      height:180px;
+      object-fit:cover;
+      display:block;
+      background:#fff;
+    }
+    .imgcap{
+      padding:10px 10px 12px;
+      font-size:12px;
+      color:var(--muted);
+      border-top:1px dashed #cbd5e1;
+      line-height:1.25;
+    }
+
+    .twoCol{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:12px;
+      align-items:start;
+    }
+    .note{
+      font-size:12px;
+      color:var(--muted);
+      border-left:3px solid rgba(37,99,235,.35);
+      padding-left:10px;
+      margin-top:10px;
+    }
+
+    .footer{
+      margin-top:12px;
+      padding-top:12px;
+      border-top:1px solid var(--line);
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    @media (max-width: 980px){
+      .g4{grid-template-columns: repeat(2, minmax(0, 1fr));}
+      .g3{grid-template-columns: repeat(2, minmax(0, 1fr));}
+      .g2{grid-template-columns: 1fr;}
+      .twoCol{grid-template-columns: 1fr;}
+      .metrics{grid-template-columns: 1fr 1fr;}
+    }
+    @media print{
+      body{background:#fff}
+      .slide{box-shadow:none}
+      .page{padding:0}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <!-- ========================= SLIDE 1 ========================= -->
+    <section class="slide" aria-label="Diapositiva 1">
+      <div class="topbar">
+        <div class="brand">
+          <div class="kicker">Intervención mayor (GobelpI Consulting)</div>
+          <h1>MOSMEX - Intervención Cabezal 2</h1>
+          <div class="note">
+            Alcance: inspección “as-found”, desmontaje total (ambos cabezales), dimensionamiento de componentes, corrección mecánica y verificación final con armado de prueba.
+          </div>
+        </div>
+        <div class="meta">
+          <div class="pill"><span class="dot"></span><strong>Estado:</strong>&nbsp;Cerrado / verificado</div>
+          <div class="pill"><span class="dot"></span><strong>Participantes:</strong>&nbsp;Proveedor + Ing. Proyectos + Ing. Procesos</div>
+        </div>
+      </div>
+
+      <div class="metrics" style="margin-top:14px;">
+        <div class="metric">
+          <div class="label">Falla #1 (as-found)</div>
+          <div class="value">Apertura/cierre de claros <small>(Δ claro entre cuchillas)</small></div>
+          <div class="badge b-bad">0.1008 mm</div>
+        </div>
+
+        <div class="metric">
+          <div class="label">Falla #2 (as-found)</div>
+          <div class="value">Juego axial <small>árbol superior</small></div>
+          <div class="badge b-bad">0.1524 mm</div>
+        </div>
+
+        <div class="metric">
+          <div class="label">Falla #2 (as-found)</div>
+          <div class="value">Juego axial <small>árbol inferior</small></div>
+          <div class="badge b-warn">0.0508 mm</div>
+        </div>
+
+        <div class="metric">
+          <div class="label">Efecto en proceso</div>
+          <div class="value">Daño en cuchillas + rebaba alta</div>
+          <div class="badge b-bad">Riesgo alto</div>
+        </div>
+      </div>
+
+      <div class="grid g2" style="margin-top:12px;">
+        <div class="card">
+          <h3>¿Qué se observó en operación?</h3>
+          <ul>
+            <li>Variación del claro (apertura/cierre) durante el corte, contribuyendo a daño acelerado en cuchillas.</li>
+            <li>Juego axial elevado (principalmente en árbol superior), asociado a inestabilidad dimensional y rebaba.</li>
+            <li>Contacto deficiente cono árbol vs. puerta (árbol superior), afectando el asentamiento y la repetibilidad.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Objetivo técnico</h3>
+          <ul>
+            <li>Eliminar la causa raíz del juego axial (componentes del sistema de eje y excéntrico).</li>
+            <li>Restaurar geometría (paralelismo del hombro de apoyo) para reducir la variación del claro.</li>
+            <li>Validar con mediciones y armado de prueba que el cabezal queda dentro de parámetros (sin riesgo a cuchillas / rebaba).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid g4" style="margin-top:12px;">
+        <!-- 2 imágenes de problemática -->
+        <figure class="imgbox">
+          <img src="IMG_01_problema_apertura_cierre_01008mm.jpg" alt="Problema: apertura y cierre de claros 0.1008 mm">
+          <figcaption class="imgcap"><strong>Problema 1:</strong> Apertura y cierre de claros entre cuchillas (Δ = 0.1008 mm).</figcaption>
+        </figure>
+
+        <figure class="imgbox">
+          <img src="IMG_02_problema_juego_axial_asfound.jpg" alt="Problema: juego axial as-found">
+          <figcaption class="imgcap"><strong>Problema 2:</strong> Juego axial as-found: sup. 0.1524 mm / inf. 0.0508 mm.</figcaption>
+        </figure>
+
+        <!-- 2 imágenes de efecto -->
+        <figure class="imgbox">
+          <img src="IMG_03_efecto_dano_cuchillas.jpg" alt="Efecto: daño en cuchillas">
+          <figcaption class="imgcap"><strong>Efecto:</strong> Daño en cuchillas asociado a variación del claro.</figcaption>
+        </figure>
+
+        <figure class="imgbox">
+          <img src="IMG_04_efecto_rebaba_alta.jpg" alt="Efecto: rebaba alta">
+          <figcaption class="imgcap"><strong>Efecto:</strong> Generación de rebaba alta asociada a inestabilidad / juego axial.</figcaption>
+        </figure>
+      </div>
+
+      <div class="footer">
+        <div>Salida: evidenciar “as-found” + impacto en calidad.</div>
+        <div>Unidades: mm (valores críticos mostrados arriba).</div>
+      </div>
+    </section>
+
+    <!-- ========================= SLIDE 2 ========================= -->
+    <section class="slide" aria-label="Diapositiva 2">
+      <div class="topbar">
+        <div class="brand">
+          <div class="kicker">Inspección & hallazgos</div>
+          <h1>Diagnóstico (desarme, mediciones y causas raíz)</h1>
+          <div class="note">
+            Se trabajó en conjunto con el proveedor durante el desmontaje para documentar el mecanismo de falla y transferir conocimiento del proceso de corrección.
+          </div>
+        </div>
+        <div class="meta">
+          <div class="pill"><span class="dot"></span><strong>Métodos:</strong>&nbsp;indicador carátula, dimensionamiento, verificación de contacto, dureza</div>
+        </div>
+      </div>
+
+      <div class="twoCol" style="margin-top:12px;">
+        <div class="card">
+          <h3>Hallazgos relevantes</h3>
+          <ul>
+            <li><strong>Desgaste atípico</strong> en piezas que normalmente no deben generar fricción (ej. espaciador entre baleros).</li>
+            <li><strong>Barrido total de eje (ambos árboles)</strong> con indicador de carátula: se <strong>descartó pandeo</strong>.</li>
+            <li><strong>Hombro de apoyo</strong> (zona donde descansan herramentales) con desgaste → <strong>paralelismo nulo</strong>, con diferencias de altura de hasta <strong>0.1524 mm</strong>, aportando directamente a la apertura/cierre de claros.</li>
+            <li><strong>Desglose de juego axial por componente</strong> (puerta, eje, engrane y yugos): el juego axial correspondía en ~<strong>90%</strong> al <strong>sistema del eje</strong>.</li>
+            <li><strong>Contacto cono árbol vs. puerta</strong>: árbol superior con <strong>contacto nulo</strong> al inicio; se validó intercambiando conos (inferior↔superior) para confirmar condición.</li>
+            <li>En el <strong>excéntrico</strong> se encontraron <strong>espaciadores con medidas diferentes</strong>, cuya diferencia explicaba la brecha de juego axial entre árbol superior vs. inferior.</li>
+          </ul>
+
+          <div class="note">
+            Interpretación técnica: la combinación de (1) geometría degradada del hombro + (2) juego axial originado en el sistema del eje/excéntrico, explica el mecanismo de apertura/cierre de claros y su impacto en cuchillas/rebaba.
+          </div>
+        </div>
+
+        <div class="grid" style="gap:12px;">
+          <figure class="imgbox">
+            <img src="IMG_05_desgaste_espaciador_entre_baleros.jpg" alt="Desgaste en espaciador entre baleros">
+            <figcaption class="imgcap"><strong>Desgaste atípico:</strong> espaciador entre baleros (pieza sin fricción esperada).</figcaption>
+          </figure>
+
+          <figure class="imgbox">
+            <img src="IMG_06_barrido_eje_indicador_caratula.jpg" alt="Barrido total del eje con indicador de carátula">
+            <figcaption class="imgcap"><strong>Verificación de pandeo:</strong> barrido en toda la longitud del eje con indicador.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="grid g3" style="margin-top:12px;">
+        <figure class="imgbox">
+          <img src="IMG_07_desgaste_hombro_paralelismo_asfound.jpg" alt="Desgaste en hombro y paralelismo as-found">
+          <figcaption class="imgcap"><strong>Geometría as-found:</strong> hombro de apoyo con diferencias de altura hasta 0.1524 mm (paralelismo nulo).</figcaption>
+        </figure>
+
+        <figure class="imgbox">
+          <img src="IMG_08_desglose_juego_axial_por_componente.jpg" alt="Desglose de juego axial por componente">
+          <figcaption class="imgcap"><strong>Juego axial:</strong> contribución por componente (puerta/eje/engranes/yugos). ~90% atribuido al sistema del eje.</figcaption>
+        </figure>
+
+        <figure class="imgbox">
+          <img src="IMG_09_prueba_contacto_conos_puerta_arbol.jpg" alt="Pruebas de contacto cono árbol vs puerta">
+          <figcaption class="imgcap"><strong>Contacto conos:</strong> antes: superior sin contacto. Se validó intercambiando conos (inf↔sup) y se corrigió para lograr contacto correcto en ambos.</figcaption>
+        </figure>
+      </div>
+
+      <div class="footer">
+        <div>Salida: identificar causas raíz y piezas responsables.</div>
+        <div>Hallazgo clave: hombro (geometría) + sistema eje/excéntrico (juego axial).</div>
+      </div>
+    </section>
+
+    <!-- ========================= SLIDE 3 ========================= -->
+    <section class="slide" aria-label="Diapositiva 3">
+      <div class="topbar">
+        <div class="brand">
+          <div class="kicker">Correcciones & verificación</div>
+          <h1>Resultados dimensionales (antes vs. después) y validación final</h1>
+          <div class="note">
+            Se corrigieron condiciones mecánicas anómalas, se rectificaron superficies críticas y se fabricaron componentes nuevos (con dureza verificada) para estabilizar el sistema.
+          </div>
+        </div>
+        <div class="meta">
+          <div class="pill"><span class="dot"></span><strong>Validación:</strong>&nbsp;medición bajo carga lateral + armado de prueba</div>
+        </div>
+      </div>
+
+      <div class="grid g2" style="margin-top:12px;">
+        <div class="card">
+          <h3>Acciones principales</h3>
+          <ul>
+            <li><strong>Maquinado/rectificado del hombro</strong> de ambos árboles para recuperar paralelismo.</li>
+            <li><strong>Inspección del excéntrico</strong>, identificación de espaciadores con diferente medida y diseño de reemplazo.</li>
+            <li><strong>Fabricación de 2 espaciadores nuevos</strong> con mismas características + <strong>aumento controlado de espesor</strong> (equivalente a la diferencia detectada). Se dimensionaron por completo y se verificó dureza.</li>
+            <li><strong>Verificación funcional</strong> al cerrar el excéntrico: confirmación de que el espaciador cumple su función.</li>
+            <li><strong>Cierre/armado</strong> con demora por procesos térmicos necesarios para ensamblaje correcto.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>KPIs de mejora (medidos)</h3>
+          <div class="grid" style="gap:10px;">
+            <div class="metric">
+              <div class="label">Paralelismo del hombro (Δ altura)</div>
+              <div class="value">0.1524 → 0.0254 mm <small>(−83.3%)</small></div>
+              <div class="badge b-ok">Mejora: 83.3%</div>
+            </div>
+
+            <div class="metric">
+              <div class="label">Apertura/cierre de claros (Δ claro)</div>
+              <div class="value">0.1008 → 0.0254 mm <small>(−74.8%)</small></div>
+              <div class="badge b-ok">Mejora: 74.8%</div>
+            </div>
+
+            <div class="metric">
+              <div class="label">Juego axial — árbol superior</div>
+              <div class="value">0.1524 → 0.0381 mm <small>(−75.0%)</small></div>
+              <div class="badge b-ok">Mejora: 75.0%</div>
+            </div>
+
+            <div class="metric">
+              <div class="label">Juego axial — árbol inferior</div>
+              <div class="value">0.0508 → 0.0381 mm <small>(−25.0%)</small></div>
+              <div class="badge b-pri">Mejora: 25.0%</div>
+            </div>
+
+            <div class="metric">
+              <div class="label">Contacto cono árbol vs. puerta</div>
+              <div class="value">Antes: nulo (sup.) → Después: correcto (ambos)</div>
+              <div class="badge b-ok">Condición corregida</div>
+            </div>
+          </div>
+
+          <div class="note">
+            Resultado final: con el cabezal armado, el juego axial residual de <strong>0.0381 mm</strong> (mismo método de medición bajo carga lateral) <strong>no representa riesgo</strong> y se mantiene dentro de parámetros operativos.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g4" style="margin-top:12px;">
+        <figure class="imgbox">
+          <img src="IMG_10_rectificado_hombro_paralelismo_final.jpg" alt="Rectificado de hombro y paralelismo final">
+          <figcaption class="imgcap"><strong>Rectificado:</strong> hombro de apoyo (paralelismo final 0.0254 mm).</figcaption>
+        </figure>
+
+        <figure class="imgbox">
+          <img src="IMG_11_espaciadores_excentrico_diferentes_medidas.jpg" alt="Espaciadores del excéntrico con diferentes medidas">
+          <figcaption class="imgcap"><strong>Causa raíz:</strong> espaciadores del excéntrico con diferentes medidas (explican la diferencia de juego axial).</figcaption>
+        </figure>
+
+        <figure class="imgbox">
+          <img src="IMG_12_nuevos_espaciadores_fabricados_instalados.jpg" alt="Nuevos espaciadores fabricados e instalados">
+          <figcaption class="imgcap"><strong>Corrección:</strong> fabricación e instalación de 2 espaciadores nuevos (espesor ajustado y dureza verificada).</figcaption>
+        </figure>
+
+        <figure class="imgbox">
+          <img src="IMG_13_verificacion_funcion_espaciador_cierre_excentrico.jpg" alt="Verificación del espaciador al cierre del excéntrico">
+          <figcaption class="imgcap"><strong>Verificación funcional:</strong> al cerrar el excéntrico se confirma que el espaciador cumple su función.</figcaption>
+        </figure>
+      </div>
+
+      <div class="grid g2" style="margin-top:12px;">
+        <figure class="imgbox">
+          <img src="IMG_14_juego_axial_final_bajo_carga_lateral.jpg" alt="Juego axial final bajo carga lateral">
+          <figcaption class="imgcap"><strong>Resultado:</strong> juego axial final (sup/inf) = 0.0381 mm (mismo método, condición estable).</figcaption>
+        </figure>
+
+        <figure class="imgbox">
+          <img src="IMG_15_armado_prueba_apertura_cierre_claros_final.jpg" alt="Armado de prueba para apertura/cierre de claros final">
+          <figcaption class="imgcap"><strong>Armado de prueba:</strong> apertura/cierre de claros = 0.0254 mm (dentro de parámetros para evitar daño en cuchillas y rebaba alta).</figcaption>
+        </figure>
+      </div>
+
+      <div class="footer">
+        <div>Conclusión: estabilización del sistema + reducción de variabilidad dimensional.</div>
+        <div>Impacto esperado: menor daño de cuchillas y control de rebaba.</div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- JS (intencionalmente mínimo: página 100% estática) -->
+  <script>
+    // Sin lógica dinámica por requerimiento (presentación estática).
+    // Puedes eliminar este bloque si lo prefieres.
+  </script>
+</body>
+</html>
